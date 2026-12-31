@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.bak
+*.bak_backup_zip
+*.db-wal
+*.db-shm
+*.db-journal
+runtime/secrets.json
+exports/
+.env
+.DS_Store

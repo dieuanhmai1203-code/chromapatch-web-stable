@@ -1,0 +1,9 @@
+gradio
+numpy
+scipy
+scikit-learn
+joblib
+opencv-python-headless
+pillow
+groq
+openpyxl
