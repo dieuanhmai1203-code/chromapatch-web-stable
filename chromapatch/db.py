@@ -1104,6 +1104,21 @@ class DatabaseManager:
         return scored[: int(top_k)]
 
 
+    def get_compact_context_for_ai(self, formula_group: str = "G2", limit: int = 8) -> dict:
+        ctx = {"formula_group": formula_group}
+        try:
+            if hasattr(self, "get_kpis"):
+                ctx["kpis"] = self.get_kpis() or {}
+        except Exception as e:
+            ctx["kpis_error"] = str(e)
+        try:
+            if hasattr(self, "list_patches"):
+                rows = self.list_patches(limit=limit) or []
+                ctx["recent_patches"] = [dict(r) if hasattr(r, "keys") else r for r in rows]
+        except Exception as e:
+            ctx["patches_error"] = str(e)
+        return ctx
+
 def _insert_analysis_run_dynamic(conn, values_tuple_or_dict, run_id=None, event_id=None, method_used=None, model_id=None, estimated_ph=None, predicted_class=None, confidence=None, notes=None, created_at=None):
     cols = [r[1] for r in conn.execute("PRAGMA table_info(analysis_runs)").fetchall()]
     if not cols:

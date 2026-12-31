@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CHROMAPATCH — FastAPI Prototype</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --accent: #0f766e;
+      --accent-2: #0284c7;
+      --ok: #059669;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #0f766e);
+      color: #fff;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.85; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    main {
+      max-width: 1280px;
+      margin: 18px auto;
+      padding: 0 16px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    button, .file-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.secondary {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .file-btn input { display: none; }
+    .roi-stage {
+      position: relative;
+      background: #0f172a;
+      border-radius: 12px;
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    .roi-stage img {
+      display: none;
+      max-width: 100%;
+      max-height: 520px;
+      width: auto;
+      height: auto;
+      -webkit-user-drag: none;
+    }
+    .roi-placeholder {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 24px;
+    }
+    .roi-svg {
+      position: absolute;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 10;
+    }
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px 14px;
+      margin-top: 12px;
+    }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .slider-item input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .previews {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .preview-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .preview-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 145px;
+      border-radius: 6px;
+      display: none;
+      margin: 0 auto;
+    }
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .swatch {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      border: 2px solid rgba(15,23,42,0.12);
+      flex-shrink: 0;
+      background: #e2e8f0;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+      background: #fff;
+    }
+    .metric .k { font-size: 0.74rem; color: var(--muted); }
+    .metric .v { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+    .note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .chat-log {
+      height: 230px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      max-width: 90%;
+    }
+    .msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+    .msg.assistant { background: #fff; border: 1px solid var(--line); align-self: flex-start; }
+    .chat-form { display: flex; gap: 8px; }
+    .chat-form input[type="text"] {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+    }
+    .chat-form select {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 0 8px;
+      font-size: 0.82rem;
+    }
+    .small { font-size: 0.76rem; color: var(--muted); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CHROMAPATCH — Bản thử FastAPI + HTML/JS</h1>
+      <p>ROI SVG tương tác trực tiếp trên trình duyệt, không phụ thuộc Gradio</p>
+    </div>
+    <div class="badges" id="statusBadges">
+      <span class="badge">Đang kiểm tra backend...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>
+        <span>1. Chọn ảnh & kéo chỉnh ROI</span>
+        <span class="small" id="imgInfo">Chưa có ảnh</span>
+      </h2>
+      <div class="toolbar">
+        <label class="file-btn primary">
+          Tải ảnh miếng gạc
+          <input type="file" id="fileInput" accept="image/*">
+        </label>
+        <button type="button" id="resetRoiBtn">Đặt lại ROI</button>
+        <button type="button" class="secondary" id="analyzeBtn" disabled>Phân tích ROI (CIELAB)</button>
+        <span class="small" id="latencyInfo"></span>
+      </div>
+
+      <div class="roi-stage" id="roiStage">
+        <div class="roi-placeholder" id="roiPlaceholder">
+          Tải ảnh miếng gạc hoặc nhấn <b>Ctrl + V</b> để dán ảnh trực tiếp vào đây.
+        </div>
+        <img id="srcImg" alt="Ảnh miếng gạc" draggable="false">
+        <svg class="roi-svg" id="roiSvg" style="display:none;">
+          <g id="roiGroup" style="pointer-events:auto;touch-action:none;">
+            <rect id="roiBox" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2.5" style="cursor:move;"></rect>
+            <line id="roiStem" stroke="#facc15" stroke-width="2"></line>
+            <circle id="roiRot" r="8" fill="#facc15" stroke="#0f172a" stroke-width="2" style="cursor:grab;"></circle>
+            <rect id="roiNW" width="12" height="12" x="-6" y="-6" fill="#fff" stroke="#0f172a" stroke-width="2" style="cursor:nwse-resize;"></rect>
+            <rect id="roiNE" width="12" height="12" x="-6" y="-6" fill="#fff" stroke="#0f172a" stroke-width="2" style="cursor:nesw-resize;"></rect>
+            <rect id="roiSE" width="12" height="12" x="-6" y="-6" fill="#fff" stroke="#0f172a" stroke-width="2" style="cursor:nwse-resize;"></rect>
+            <rect id="roiSW" width="12" height="12" x="-6" y="-6" fill="#fff" stroke="#0f172a" stroke-width="2" style="cursor:nesw-resize;"></rect>
+          </g>
+        </svg>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-item"><label><span>Tâm X (%)</span><b id="vCx">50.0</b></label><input id="sCx" type="range" min="5" max="95" step="0.5" value="50"></div>
+        <div class="slider-item"><label><span>Tâm Y (%)</span><b id="vCy">50.0</b></label><input id="sCy" type="range" min="5" max="95" step="0.5" value="50"></div>
+        <div class="slider-item"><label><span>Rộng ROI (%)</span><b id="vW">22.0</b></label><input id="sW" type="range" min="5" max="95" step="0.5" value="22"></div>
+        <div class="slider-item"><label><span>Cao ROI (%)</span><b id="vH">22.0</b></label><input id="sH" type="range" min="5" max="95" step="0.5" value="22"></div>
+        <div class="slider-item"><label><span>Góc xoay (°)</span><b id="vAng">0.0</b></label><input id="sAng" type="range" min="-90" max="90" step="0.5" value="0"></div>
+      </div>
+
+      <h2 style="margin-top:14px;"><span>Gọt lõi gạc (%)</span></h2>
+      <div class="sliders" style="margin-top:4px;">
+        <div class="slider-item"><label><span>Trái X1</span><b id="vX1">0</b></label><input id="sX1" type="range" min="0" max="90" step="1" value="0"></div>
+        <div class="slider-item"><label><span>Phải X2</span><b id="vX2">100</b></label><input id="sX2" type="range" min="10" max="100" step="1" value="100"></div>
+        <div class="slider-item"><label><span>Trên Y1</span><b id="vY1">0</b></label><input id="sY1" type="range" min="0" max="90" step="1" value="0"></div>
+        <div class="slider-item"><label><span>Dưới Y2</span><b id="vY2">100</b></label><input id="sY2" type="range" min="10" max="100" step="1" value="100"></div>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="card">
+        <h2><span>2. Kết quả màu CIELAB</span><span class="small" id="pxInfo"></span></h2>
+        <div class="previews">
+          <div class="preview-box">
+            <span>ROI đã cắt xoay</span>
+            <img id="cropPrev" alt="ROI crop">
+          </div>
+          <div class="preview-box">
+            <span>Lõi gạc đã gọt</span>
+            <img id="corePrev" alt="Core crop">
+          </div>
+        </div>
+        <div class="swatch-row">
+          <div class="swatch" id="swatch"></div>
+          <div>
+            <div style="font-weight:700;" id="hexOut">Chưa phân tích</div>
+            <div class="small" id="rgbOut">RGB: —</div>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="k">L*</div><div class="v" id="lOut">—</div></div>
+          <div class="metric"><div class="k">a*</div><div class="v" id="aOut">—</div></div>
+          <div class="metric"><div class="k">b*</div><div class="v" id="bOut">—</div></div>
+        </div>
+        <div class="note" id="noteOut">
+          Kéo ô xanh lá để di chuyển, kéo 4 góc để co giãn theo đúng trục xoay, kéo chấm vàng để xoay góc.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span>3. Chibi Lab Bot (Groq AI)</span><span class="small" id="groqBadge"></span></h2>
+        <div class="chat-log" id="chatLog">
+          <div class="msg assistant">Chào bạn! Mình đã nối trực tiếp với SQLite &amp; Groq từ assistant_engine.py. Cần hỏi gì cứ nhắn nhé.</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <select id="formulaSel" title="Nhóm công thức">
+            <option value="G2">G2</option>
+            <option value="G2+Ca">G2+Ca</option>
+          </select>
+          <input type="text" id="chatInput" placeholder="Nhập câu hỏi cho trợ lý...">
+          <button type="submit" class="primary" id="chatSendBtn">Gửi</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const state = { cx: 50, cy: 50, w: 22, h: 22, ang: 0, x1: 0, y1: 0, x2: 100, y2: 100 };
+    let currentFile = null;
+    const chatHistory = [];
+
+    const sliders = {
+      cx: ["sCx", "vCx", 1],
+      cy: ["sCy", "vCy", 1],
+      w: ["sW", "vW", 1],
+      h: ["sH", "vH", 1],
+      ang: ["sAng", "vAng", 1],
+      x1: ["sX1", "vX1", 0],
+      y1: ["sY1", "vY1", 0],
+      x2: ["sX2", "vX2", 0],
+      y2: ["sY2", "vY2", 0],
+    };
+
+    function syncSlidersFromState() {
+      for (const [k, [sid, vid, dec]] of Object.entries(sliders)) {
+        el(sid).value = state[k];
+        el(vid).textContent = Number(state[k]).toFixed(dec);
+      }
+      renderRoiSvg();
+    }
+
+    for (const [k, [sid]] of Object.entries(sliders)) {
+      el(sid).addEventListener("input", () => {
+        state[k] = Number(el(sid).value);
+        if (k === "x1" && state.x1 > state.x2 - 5) state.x1 = state.x2 - 5;
+        if (k === "x2" && state.x2 < state.x1 + 5) state.x2 = state.x1 + 5;
+        if (k === "y1" && state.y1 > state.y2 - 5) state.y1 = state.y2 - 5;
+        if (k === "y2" && state.y2 < state.y1 + 5) state.y2 = state.y1 + 5;
+        syncSlidersFromState();
+      });
+    }
+
+    function getImgRect() {
+      const img = el("srcImg");
+      const stage = el("roiStage");
+      if (!img.complete || img.naturalWidth === 0 || img.style.display === "none") return null;
+      const ir = img.getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      if (ir.width < 20 || ir.height < 20) return null;
+      return { left: ir.left - sr.left, top: ir.top - sr.top, width: ir.width, height: ir.height, screenLeft: ir.left, screenTop: ir.top };
+    }
+
+    function renderRoiSvg() {
+      const svg = el("roiSvg");
+      const r = getImgRect();
+      if (!r) { svg.style.display = "none"; return; }
+      svg.style.display = "block";
+      svg.style.left = r.left + "px";
+      svg.style.top = r.top + "px";
+      svg.style.width = r.width + "px";
+      svg.style.height = r.height + "px";
+
+      const cx = (state.cx / 100) * r.width;
+      const cy = (state.cy / 100) * r.height;
+      const w = (state.w / 100) * r.width;
+      const h = (state.h / 100) * r.height;
+
+      el("roiGroup").setAttribute("transform", `translate(${cx},${cy}) rotate(${state.ang})`);
+      const box = el("roiBox");
+      box.setAttribute("x", -w / 2);
+      box.setAttribute("y", -h / 2);
+      box.setAttribute("width", w);
+      box.setAttribute("height", h);
+
+      el("roiStem").setAttribute("x1", 0);
+      el("roiStem").setAttribute("y1", -h / 2);
+      el("roiStem").setAttribute("x2", 0);
+      el("roiStem").setAttribute("y2", -h / 2 - 22);
+      el("roiRot").setAttribute("cx", 0);
+      el("roiRot").setAttribute("cy", -h / 2 - 24);
+
+      el("roiNW").setAttribute("transform", `translate(${-w / 2},${-h / 2})`);
+      el("roiNE").setAttribute("transform", `translate(${w / 2},${-h / 2})`);
+      el("roiSE").setAttribute("transform", `translate(${w / 2},${h / 2})`);
+      el("roiSW").setAttribute("transform", `translate(${-w / 2},${h / 2})`);
+    }
+
+    let dragMode = null;
+    let dragStart = null;
+    function startDrag(mode, e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragMode = mode;
+      dragStart = { x: e.clientX, y: e.clientY, ...state };
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+
+    [["roiBox", "move"], ["roiRot", "rotate"], ["roiNW", "nw"], ["roiNE", "ne"], ["roiSE", "se"], ["roiSW", "sw"]]
+      .forEach(([id, mode]) => el(id).addEventListener("pointerdown", (e) => startDrag(mode, e)));
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragMode || !dragStart) return;
+      const r = getImgRect();
+      if (!r) return;
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v * 2) / 2));
+
+      if (dragMode === "move") {
+        state.cx = clamp(dragStart.cx + (dx / r.width) * 100, 5, 95);
+        state.cy = clamp(dragStart.cy + (dy / r.height) * 100, 5, 95);
+      } else if (dragMode === "rotate") {
+        const cxS = r.screenLeft + (dragStart.cx / 100) * r.width;
+        const cyS = r.screenTop + (dragStart.cy / 100) * r.height;
+        let deg = (Math.atan2(e.clientY - cyS, e.clientX - cxS) * 180) / Math.PI + 90;
+        deg = ((deg + 180) % 360) - 180;
+        if (deg < -90) deg += 180;
+        if (deg > 90) deg -= 180;
+        state.ang = clamp(deg, -90, 90);
+      } else {
+        const rad = (dragStart.ang * Math.PI) / 180;
+        const lx = dx * Math.cos(rad) + dy * Math.sin(rad);
+        const ly = -dx * Math.sin(rad) + dy * Math.cos(rad);
+        const dwPx = dragMode.includes("e") ? 2 * lx : -2 * lx;
+        const dhPx = dragMode.includes("s") ? 2 * ly : -2 * ly;
+        state.w = clamp(dragStart.w + (dwPx / r.width) * 100, 5, 95);
+        state.h = clamp(dragStart.h + (dhPx / r.height) * 100, 5, 95);
+      }
+      syncSlidersFromState();
+    });
+
+    const endDrag = () => { dragMode = null; dragStart = null; };
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    window.addEventListener("resize", renderRoiSvg);
+    new ResizeObserver(renderRoiSvg).observe(el("roiStage"));
+
+    function loadImageFile(file) {
+      if (!file) return;
+      currentFile = file;
+      const url = URL.createObjectURL(file);
+      const img = el("srcImg");
+      img.onload = () => {
+        el("roiPlaceholder").style.display = "none";
+        img.style.display = "block";
+        el("imgInfo").textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+        el("analyzeBtn").disabled = false;
+        renderRoiSvg();
+      };
+      img.src = url;
+    }
+
+    el("fileInput").addEventListener("change", (e) => loadImageFile(e.target.files[0]));
+    window.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const it of items) {
+        if (it.type.startsWith("image/")) {
+          loadImageFile(it.getAsFile());
+          break;
+        }
+      }
+    });
+
+    el("resetRoiBtn").addEventListener("click", () => {
+      Object.assign(state, { cx: 50, cy: 50, w: 22, h: 22, ang: 0, x1: 0, y1: 0, x2: 100, y2: 100 });
+      syncSlidersFromState();
+    });
+
+    el("analyzeBtn").addEventListener("click", async () => {
+      if (!currentFile) return;
+      el("analyzeBtn").disabled = true;
+      el("latencyInfo").textContent = "Đang tính...";
+      const t0 = performance.now();
+      try {
+        const fd = new FormData();
+        fd.append("file", currentFile);
+        fd.append("cx", state.cx);
+        fd.append("cy", state.cy);
+        fd.append("w", state.w);
+        fd.append("h", state.h);
+        fd.append("angle", state.ang);
+        fd.append("trim_x1", state.x1);
+        fd.append("trim_y1", state.y1);
+        fd.append("trim_x2", state.x2);
+        fd.append("trim_y2", state.y2);
+
+        const res = await fetch("/api/analyze", { method: "POST", body: fd });
+        const data = await res.json();
+        const ms = Math.round(performance.now() - t0);
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        el("latencyInfo").textContent = `Xong trong ${ms} ms`;
+        el("pxInfo").textContent = `${data.pixel_count.toLocaleString("vi-VN")} px (${data.core_size[0]}×${data.core_size[1]})`;
+        el("cropPrev").src = data.crop_preview;
+        el("cropPrev").style.display = "block";
+        el("corePrev").src = data.core_preview;
+        el("corePrev").style.display = "block";
+        el("swatch").style.background = data.hex;
+        el("hexOut").textContent = data.hex.toUpperCase();
+        el("rgbOut").textContent = `RGB: ${data.rgb.join(", ")}`;
+        el("lOut").textContent = data.lab.L.toFixed(3);
+        el("aOut").textContent = data.lab.a.toFixed(3);
+        el("bOut").textContent = data.lab.b.toFixed(3);
+        el("noteOut").textContent = data.note || "";
+      } catch (err) {
+        el("latencyInfo").textContent = "";
+        el("noteOut").textContent = "Lỗi phân tích: " + err.message;
+      } finally {
+        el("analyzeBtn").disabled = false;
+      }
+    });
+
+    function addMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      el("chatLog").appendChild(div);
+      el("chatLog").scrollTop = el("chatLog").scrollHeight;
+    }
+
+    el("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = el("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      addMsg("user", text);
+      el("chatSendBtn").disabled = true;
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            history: chatHistory,
+            formula_group: el("formulaSel").value,
+          }),
+        });
+        const data = await res.json();
+        const reply = data.reply || "Không có phản hồi.";
+        addMsg("assistant", reply);
+        chatHistory.push({ role: "user", content: text }, { role: "assistant", content: reply });
+      } catch (err) {
+        addMsg("assistant", "Lỗi kết nối: " + err.message);
+      } finally {
+        el("chatSendBtn").disabled = false;
+      }
+    });
+
+    async function loadStatus() {
+      const badges = el("statusBadges");
+      badges.innerHTML = "";
+      const addBadge = (txt) => {
+        const s = document.createElement("span");
+        s.className = "badge";
+        s.textContent = txt;
+        badges.appendChild(s);
+      };
+      try {
+        const res = await fetch("/api/status");
+        const d = await res.json();
+        addBadge("Backend: OK");
+        if (d.active_model?.model_id) addBadge(`Model: ${d.active_model.model_id}`);
+        addBadge(d.groq_configured ? "Groq: Sẵn sàng" : "Groq: Chưa có key");
+        el("groqBadge").textContent = d.groq_configured ? "Key OK" : "Chưa đặt GROQ_API_KEY";
+      } catch (err) {
+        addBadge("Không gọi được /api/status");
+      }
+    }
+
+    syncSlidersFromState();
+    loadStatus();
+  </script>
+</body>
+</html>
