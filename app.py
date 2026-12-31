@@ -1,27 +1,23 @@
-import inspect
+import os
 from pathlib import Path
-import gradio as gr
-from chromapatch.db import DatabaseManager
-from chromapatch.storage import ProjectStorage
-from chromapatch.ui.gradio_app import build_gradio_app
-from chromapatch.ui.styles_and_js import CP_CSS, CP_HEAD_JS
+
+BASE_DIR = Path(__file__).resolve().parent
+root = Path(os.environ.get("CHROMAPATCH_ROOT", BASE_DIR))
 
 
-def main():
-    gr.close_all()
-    root = Path("/content/CHROMAPATCH")
+def main() -> None:
+    from chromapatch.storage import ProjectStorage
+    from chromapatch.ui.gradio_app import build_gradio_app
+
     storage = ProjectStorage(root)
-    db = DatabaseManager(root / "data" / "chromapatch.db")
-    demo = build_gradio_app(db, storage)
+    app = build_gradio_app(storage)
 
-    launch_kwargs = {"share": True, "server_name": "0.0.0.0", "max_threads": 4}
-    sig = inspect.signature(demo.launch).parameters
-    if "css" in sig:
-        launch_kwargs["css"] = CP_CSS
-    if "head" in sig:
-        launch_kwargs["head"] = CP_HEAD_JS
-
-    demo.launch(**launch_kwargs)
+    port = int(os.environ.get("PORT", 7860))
+    app.launch(
+        server_name="0.0.0.0",
+        server_port=port,
+        show_error=True,
+    )
 
 
 if __name__ == "__main__":
