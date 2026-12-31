@@ -15,8 +15,8 @@ except ImportError:
     cv2 = None
 
 MAX_CHROME_TABS = 10
-DB_DEFAULT = "/content/CHROMAPATCH/data/chromapatch.db"
-MEM_JSON_PATH = "/content/CHROMAPATCH/data/verified_color_memory.json"
+DB_DEFAULT = "data/chromapatch.db"
+MEM_JSON_PATH = "data/verified_color_memory.json"
 
 PATCH_PALETTE = [
     ("#10b981", (16, 185, 129), "Xanh lá"),

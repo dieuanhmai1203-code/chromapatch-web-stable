@@ -14,8 +14,8 @@ try:
 except ImportError:
     cv2 = None
 
-DB_DEFAULT = "/content/CHROMAPATCH/data/chromapatch.db"
-MEM_JSON_PATH = "/content/CHROMAPATCH/data/verified_color_memory.json"
+DB_DEFAULT = "data/chromapatch.db"
+MEM_JSON_PATH = "data/verified_color_memory.json"
 
 
 def _get_db_path(db=None):

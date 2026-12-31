@@ -345,7 +345,7 @@ def _cp_make_smart_diag(orig_fn, diag_in_list, base_out_len, db_obj):
                 if "mã" in lbl or "code" in lbl or "sample" in lbl:
                     code_idx = i
 
-        db_p = str(getattr(db_obj, "db_path", getattr(db_obj, "path", "/content/CHROMAPATCH/data/chromapatch.db")))
+        db_p = str(getattr(db_obj, "db_path", getattr(db_obj, "path", "data/chromapatch.db")))
         raw_img = orig_args[img_idx] if (img_idx is not None and img_idx < len(orig_args)) else None
         is_multi = (scan_mode == "🧩 Quét nhiều gạc" or len(rois) >= 2) and (raw_img is not None)
 
@@ -462,7 +462,7 @@ def _cp_make_smart_save(orig_fn, save_in_list, base_out_len, db_obj):
                 if "mã" in lbl or "code" in lbl or "sample" in lbl:
                     code_idx = i
 
-        db_p = str(getattr(db_obj, "db_path", getattr(db_obj, "path", "/content/CHROMAPATCH/data/chromapatch.db")))
+        db_p = str(getattr(db_obj, "db_path", getattr(db_obj, "path", "data/chromapatch.db")))
         raw_img = orig_args[img_idx] if (img_idx is not None and img_idx < len(orig_args)) else None
         is_multi = (scan_mode == "🧩 Quét nhiều gạc" or len(rois) >= 2)
 
@@ -738,7 +738,7 @@ def _cp_build_safe_zip_archive(root_dir, out_name="CHROMAPATCH_tab2_backup.zip")
     import datetime, shutil, sqlite3, zipfile
     from pathlib import Path
     root = Path(root_dir)
-    out_dir = Path("/content/exports")
+    out_dir = Path("exports")
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     zip_path = out_dir / f"{Path(out_name).stem}_{stamp}.zip"
@@ -1830,7 +1830,7 @@ def build_gradio_app(db, storage):
             if not evt_id:
                 return '<div style="padding:8px 14px;border-radius:8px;background:#f1f5f9;border-left:4px solid #64748b;font-size:13px;">ℹ️ Chưa chọn mẫu.</div>'
             try:
-                _db_file = getattr(db, 'db_path', getattr(db, 'path', '/content/CHROMAPATCH/data/chromapatch.db'))
+                _db_file = getattr(db, 'db_path', getattr(db, 'path', 'data/chromapatch.db'))
                 with sqlite3.connect(str(_db_file)) as _conn:
                     r = _conn.execute(
                         '''SELECT p.sample_code, p.formula_group, r.estimated_ph, CASE WHEN ((TRIM(COALESCE(e.image_path, '')) != '') OR (TRIM(COALESCE(e.roi_preview_path, '')) != '') OR (TRIM(COALESCE(e.cropped_image_path, '')) != '')) THEN 1 ELSE 0 END
@@ -1865,7 +1865,7 @@ def build_gradio_app(db, storage):
             if not q and scope == '📋 Tất cả':
                 return gr.update(choices=[], value=None, visible=False)
             try:
-                _db_file = getattr(db, 'db_path', getattr(db, 'path', '/content/CHROMAPATCH/data/chromapatch.db'))
+                _db_file = getattr(db, 'db_path', getattr(db, 'path', 'data/chromapatch.db'))
                 with sqlite3.connect(str(_db_file)) as _conn:
                     if q:
                         rows = _conn.execute(
@@ -1899,7 +1899,7 @@ def build_gradio_app(db, storage):
             if not target_id:
                 n_out = len([saved_orig_img, saved_crop_img, saved_spectrum_html, saved_detail_md])
                 return (*([gr.update()] * n_out), gr.update(), gr.update(), gr.update())
-            _db_file = getattr(db, 'db_path', getattr(db, 'path', '/content/CHROMAPATCH/data/chromapatch.db'))
+            _db_file = getattr(db, 'db_path', getattr(db, 'path', 'data/chromapatch.db'))
             with sqlite3.connect(str(_db_file)) as _conn:
                 exists = _conn.execute('SELECT 1 FROM observation_events WHERE event_id = ?', (target_id,)).fetchone()
             if not exists:
@@ -2115,7 +2115,7 @@ def build_gradio_app(db, storage):
             _sl_native.change(_cp_on_user_slider_release, inputs=[img_in, _cp_mp_state, *_cp_sl_list], outputs=[_cp_mp_state, roi_preview, cropped_swatch_img], show_progress='hidden')
         
         _cp_db_ref = locals().get('db', None)
-        _cp_db_path_ref = str(getattr(_cp_db_ref, 'db_path', getattr(_cp_db_ref, 'path', '/content/CHROMAPATCH/data/chromapatch.db')))
+        _cp_db_path_ref = str(getattr(_cp_db_ref, 'db_path', getattr(_cp_db_ref, 'path', 'data/chromapatch.db')))
         _cp_base_hdrs = ['sample_code', 'formula_group', 'predicted_class', 'confidence', 'nominal_ph', 'measured_ph', 'estimated_ph']
         def _cp_on_toggle_view(mode):
             is_exp = (mode == '🧪 Mẫu thực nghiệm')

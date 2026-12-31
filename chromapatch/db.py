@@ -7,7 +7,7 @@ from .time_utils import utc_now_iso
 
 
 class DatabaseManager:
-    def __init__(self, db_path="/content/CHROMAPATCH/data/chromapatch.db"):
+    def __init__(self, db_path="data/chromapatch.db"):
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()

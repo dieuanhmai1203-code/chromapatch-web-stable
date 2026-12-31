@@ -1,3 +1,4 @@
+import os
 import sqlite3
 import json
 import shutil
@@ -6,11 +7,11 @@ import zipfile
 from pathlib import Path
 import pandas as pd
 
-DEFAULT_GROQ_KEY = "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"
+DEFAULT_GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 
 
 class ProjectStorage:
-    def __init__(self, root_dir="/content/CHROMAPATCH"):
+    def __init__(self, root_dir="."):
         self.root_dir = Path(root_dir)
         self.data_dir = self.root_dir / "data"
         self.runtime_dir = self.root_dir / "runtime"

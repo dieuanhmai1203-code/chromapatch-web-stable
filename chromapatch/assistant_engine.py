@@ -275,7 +275,7 @@ Ví dụ nhịp giao tiếp chuẩn:
 """
 
 def _resolve_groq_credentials():
-    secrets_path = Path("/content/CHROMAPATCH/runtime/secrets.json")
+    secrets_path = Path("runtime/secrets.json")
     api_key = ""
     preferred_model = ""
 
@@ -368,14 +368,14 @@ def _gather_live_lab_telemetry(db=None, diag_payload=None, formula_group="G2+Ca"
     recent_runs = []
     model_stats = {}
 
-    cal_path = Path("/content/CHROMAPATCH/data/calibration_profile.json")
+    cal_path = Path("data/calibration_profile.json")
     if cal_path.exists():
         try:
             model_stats = json.loads(cal_path.read_text(encoding="utf-8"))
         except Exception:
             model_stats = {}
 
-    _am_path = Path("/content/CHROMAPATCH/runtime/models/active_model.json")
+    _am_path = Path("runtime/models/active_model.json")
     if _am_path.exists():
         try:
             _am = json.loads(_am_path.read_text(encoding="utf-8"))

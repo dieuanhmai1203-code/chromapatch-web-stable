@@ -11,7 +11,7 @@ import numpy as np
 from .image_quality import auto_detect_oriented_roi_pct, extract_oriented_roi_patch, load_bgr_image
 from .time_utils import utc_now_iso
 
-CAL_PATH = Path("/content/CHROMAPATCH/data/calibration_profile.json")
+CAL_PATH = Path("data/calibration_profile.json")
 SCALE_VERSION = "v14_empirical_gold"
 
 # Bộ 14 mốc chuẩn CIELAB (pH 1..12 từ ảnh thật + pH 13 nội suy ảo + pH 14 vàng sáng Au)
@@ -402,7 +402,7 @@ def process_and_store_event_image(db, storage, event_id, image_path, roi_spec, w
 
 def calibrate_and_augment_from_refs(ref_files, db, storage, formula_group="G2+Ca"):
     paths = []
-    extract_dir = Path("/content/CHROMAPATCH/data/ref_unpack")
+    extract_dir = Path("data/ref_unpack")
     extract_dir.mkdir(parents=True, exist_ok=True)
     for f in ref_files:
         p = Path(str(f))

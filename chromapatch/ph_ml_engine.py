@@ -41,8 +41,8 @@ from .core_colorimetry import (
 )
 
 ENGINE_VERSION = "v2_hybrid_residual_gpr"
-DEFAULT_CAL_PATH = Path("/content/CHROMAPATCH/data/calibration_profile.json")
-DEFAULT_MODEL_DIR = Path("/content/CHROMAPATCH/runtime/models")
+DEFAULT_CAL_PATH = Path("data/calibration_profile.json")
+DEFAULT_MODEL_DIR = Path("runtime/models")
 
 
 def _ph_band_meta(ph_val: float) -> Tuple[str, str]:
