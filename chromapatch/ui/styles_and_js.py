@@ -1,4 +1,10 @@
 CP_CSS = """
+/* CP_HIDE_DETAIL_CARD */
+#cp-detail-card, #cp-result-detail, .cp-detail-card,
+[id*="detail-card"], [id*="result-detail"] {
+    display: none !important;
+}
+
 body, .gradio-container, gradio-app {
     background: linear-gradient(160deg, #dde7f3 0%, #eef4fa 48%, #e2ebf5 100%) !important;
     color: #0f172a !important;
@@ -439,6 +445,11 @@ button.secondary:hover, .gr-button-secondary:hover {
     font-size: 12px;
     line-height: 1.45;
 }
+
+/* CP_HIDE_DETAIL_CARD_V2 */
+#cp-detail-card, #cp-result-detail, .cp-detail-card,
+[id*="detail-card"], [id*="result-detail"],
+.cp-multi-patch-detail, .cp-detail-wrap { display: none !important; }
 """
 
 CP_JS = """
